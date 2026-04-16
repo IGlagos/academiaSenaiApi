@@ -1,0 +1,59 @@
+package com.senai.academia.controller;
+
+import com.senai.academia.model.Plano;
+import com.senai.academia.repository.PlanoRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/planos")
+@CrossOrigin("*")
+public class PlanoController {
+
+    @Autowired
+    private PlanoRepository planoRepository;
+
+    @GetMapping
+    public List<Plano> listarTodos() {
+        return planoRepository.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public Optional<Plano> buscarPorId(@PathVariable Integer id) {
+        return planoRepository.findById(id);
+    }
+
+    @GetMapping("/buscar/{nome}")
+    public List<Plano> buscarPorNome(@PathVariable String nome) {
+        return planoRepository.findByNomePlanoContainingIgnoreCase(nome);
+    }
+
+    @PostMapping
+    public Plano cadastrar(@RequestBody Plano plano) {
+        return planoRepository.save(plano);
+    }
+
+    @PutMapping("/{id}")
+    public Plano atualizar(@PathVariable Integer id, @RequestBody Plano planoAtualizado) {
+        return planoRepository.findById(id).map(plano -> {
+            plano.setNomePlano(planoAtualizado.getNomePlano());
+            plano.setDescricao(planoAtualizado.getDescricao());
+            plano.setValorMensalidade(planoAtualizado.getValorMensalidade());
+            plano.setDuracaoDias(planoAtualizado.getDuracaoDias());
+            plano.setAcessoHorario(planoAtualizado.getAcessoHorario());
+            plano.setStatus(planoAtualizado.getStatus());
+            return planoRepository.save(plano);
+        }).orElseThrow(() -> new RuntimeException("Plano não encontrado."));
+    }
+
+    @DeleteMapping("/{id}")
+    public String excluir(@PathVariable Integer id) {
+        if (planoRepository.existsById(id)) {
+            planoRepository.deleteById(id);
+            return "Plano removido com sucesso.";
+        }
+        return "Plano não encontrado.";
+    }
+}

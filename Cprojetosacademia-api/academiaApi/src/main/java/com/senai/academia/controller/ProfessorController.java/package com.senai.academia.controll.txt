@@ -1,0 +1,60 @@
+package com.senai.academia.controller;
+
+import com.senai.academia.model.Professor;
+import com.senai.academia.repository.ProfessorRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/professores")
+@CrossOrigin("*")
+public class ProfessorController {
+
+    @Autowired
+    private ProfessorRepository professorRepository;
+
+    @GetMapping
+    public List<Professor> listarTodos() {
+        return professorRepository.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public Optional<Professor> buscarPorId(@PathVariable Integer id) {
+        return professorRepository.findById(id);
+    }
+
+    @GetMapping("/buscar/{nome}")
+    public List<Professor> buscarPorNome(@PathVariable String nome) {
+        return professorRepository.findByNomeContainingIgnoreCase(nome);
+    }
+
+    @PostMapping
+    public Professor cadastrar(@RequestBody Professor professor) {
+        return professorRepository.save(professor);
+    }
+
+    @PutMapping("/{id}")
+    public Professor atualizar(@PathVariable Integer id, @RequestBody Professor professorAtualizado) {
+        return professorRepository.findById(id).map(professor -> {
+            professor.setNome(professorAtualizado.getNome());
+            professor.setCpf(professorAtualizado.getCpf());
+            professor.setTelefone(professorAtualizado.getTelefone());
+            professor.setEmail(professorAtualizado.getEmail());
+            professor.setEspecialidade(professorAtualizado.getEspecialidade());
+            professor.setCref(professorAtualizado.getCref());
+            professor.setStatus(professorAtualizado.getStatus());
+            return professorRepository.save(professor);
+        }).orElseThrow(() -> new RuntimeException("Professor não encontrado."));
+    }
+
+    @DeleteMapping("/{id}")
+    public String excluir(@PathVariable Integer id) {
+        if (professorRepository.existsById(id)) {
+            professorRepository.deleteById(id);
+            return "Professor removido com sucesso.";
+        }
+        return "Professor não encontrado.";
+    }
+}

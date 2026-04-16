@@ -1,0 +1,63 @@
+package com.senai.academia.controller;
+
+import com.senai.academia.model.Aluno;
+import com.senai.academia.repository.AlunoRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/alunos")
+@CrossOrigin("*")
+public class AlunoController {
+
+    @Autowired
+    private AlunoRepository alunoRepository;
+
+    @GetMapping
+    public List<Aluno> listarTodos() {
+        return alunoRepository.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public Optional<Aluno> buscarPorId(@PathVariable Integer id) {
+        return alunoRepository.findById(id);
+    }
+
+    @GetMapping("/buscar/{nome}")
+    public List<Aluno> buscarPorNome(@PathVariable String nome) {
+        return alunoRepository.findByNomeContainingIgnoreCase(nome);
+    }
+
+    @PostMapping
+    public Aluno cadastrar(@RequestBody Aluno aluno) {
+        return alunoRepository.save(aluno);
+    }
+
+    @PutMapping("/{id}")
+    public Aluno atualizar(@PathVariable Integer id, @RequestBody Aluno alunoAtualizado) {
+        return alunoRepository.findById(id).map(aluno -> {
+            aluno.setNome(alunoAtualizado.getNome());
+            aluno.setCpf(alunoAtualizado.getCpf());
+            aluno.setDataNascimento(alunoAtualizado.getDataNascimento());
+            aluno.setTelefone(alunoAtualizado.getTelefone());
+            aluno.setEmail(alunoAtualizado.getEmail());
+            aluno.setEndereco(alunoAtualizado.getEndereco());
+            aluno.setBairro(alunoAtualizado.getBairro());
+            aluno.setCidade(alunoAtualizado.getCidade());
+            aluno.setObjetivo(alunoAtualizado.getObjetivo());
+            aluno.setStatus(alunoAtualizado.getStatus());
+            return alunoRepository.save(aluno);
+        }).orElseThrow(() -> new RuntimeException("Aluno não encontrado."));
+    }
+
+    @DeleteMapping("/{id}")
+    public String excluir(@PathVariable Integer id) {
+        if (alunoRepository.existsById(id)) {
+            alunoRepository.deleteById(id);
+            return "Aluno removido com sucesso.";
+        }
+        return "Aluno não encontrado.";
+    }
+}

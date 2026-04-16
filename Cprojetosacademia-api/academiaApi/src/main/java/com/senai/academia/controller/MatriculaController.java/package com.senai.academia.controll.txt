@@ -1,0 +1,88 @@
+package com.senai.academia.controller;
+
+import com.senai.academia.model.Aluno;
+import com.senai.academia.model.Matricula;
+import com.senai.academia.model.Plano;
+import com.senai.academia.model.Professor;
+import com.senai.academia.repository.AlunoRepository;
+import com.senai.academia.repository.MatriculaRepository;
+import com.senai.academia.repository.PlanoRepository;
+import com.senai.academia.repository.ProfessorRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/matriculas")
+@CrossOrigin("*")
+public class MatriculaController {
+
+    @Autowired
+    private MatriculaRepository matriculaRepository;
+
+    @Autowired
+    private AlunoRepository alunoRepository;
+
+    @Autowired
+    private PlanoRepository planoRepository;
+
+    @Autowired
+    private ProfessorRepository professorRepository;
+
+    @GetMapping
+    public List<Matricula> listarTodas() {
+        return matriculaRepository.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public Matricula buscarPorId(@PathVariable Integer id) {
+        return matriculaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Matrícula não encontrada."));
+    }
+
+    @PostMapping
+    public Matricula cadastrar(@RequestBody Matricula matricula) {
+        Aluno aluno = alunoRepository.findById(matricula.getAluno().getIdAluno())
+                .orElseThrow(() -> new RuntimeException("Aluno não encontrado."));
+        Plano plano = planoRepository.findById(matricula.getPlano().getIdPlano())
+                .orElseThrow(() -> new RuntimeException("Plano não encontrado."));
+        Professor professor = professorRepository.findById(matricula.getProfessor().getIdProfessor())
+                .orElseThrow(() -> new RuntimeException("Professor não encontrado."));
+
+        matricula.setAluno(aluno);
+        matricula.setPlano(plano);
+        matricula.setProfessor(professor);
+
+        return matriculaRepository.save(matricula);
+    }
+
+    @PutMapping("/{id}")
+    public Matricula atualizar(@PathVariable Integer id, @RequestBody Matricula matriculaAtualizada) {
+        return matriculaRepository.findById(id).map(matricula -> {
+            Aluno aluno = alunoRepository.findById(matriculaAtualizada.getAluno().getIdAluno())
+                    .orElseThrow(() -> new RuntimeException("Aluno não encontrado."));
+            Plano plano = planoRepository.findById(matriculaAtualizada.getPlano().getIdPlano())
+                    .orElseThrow(() -> new RuntimeException("Plano não encontrado."));
+            Professor professor = professorRepository.findById(matriculaAtualizada.getProfessor().getIdProfessor())
+                    .orElseThrow(() -> new RuntimeException("Professor não encontrado."));
+
+            matricula.setDataInicio(matriculaAtualizada.getDataInicio());
+            matricula.setDataFim(matriculaAtualizada.getDataFim());
+            matricula.setStatus(matriculaAtualizada.getStatus());
+            matricula.setAluno(aluno);
+            matricula.setPlano(plano);
+            matricula.setProfessor(professor);
+
+            return matriculaRepository.save(matricula);
+        }).orElseThrow(() -> new RuntimeException("Matrícula não encontrada."));
+    }
+
+    @DeleteMapping("/{id}")
+    public String excluir(@PathVariable Integer id) {
+        if (matriculaRepository.existsById(id)) {
+            matriculaRepository.deleteById(id);
+            return "Matrícula removida com sucesso.";
+        }
+        return "Matrícula não encontrada.";
+    }
+}

@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academia Gestão - Sistema de Controle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .menu {
+            background: #2c3e50;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .menu button {
+            background: #34495e;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .menu button:hover {
+            background: #e74c3c;
+            transform: translateY(-2px);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .btn-submit {
+            background: #27ae60;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #229954;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .btn-edit, .btn-delete {
+            padding: 5px 10px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏋️ Academia Gestão</h1>
+            <p>Sistema completo de gerenciamento de alunos, planos, professores e matrículas</p>
+        </div>
+
+        <div class="menu">
+            <button onclick="mostrarForm('aluno')">➕ Novo Aluno</button>
+            <button onclick="mostrarForm('plano')">📋 Novo Plano</button>
+            <button onclick="mostrarForm('professor')">👨‍🏫 Novo Professor</button>
+            <button onclick="mostrarForm('matricula')">📝 Nova Matrícula</button>
+            <button onclick="listarAlunos()">👥 Listar Alunos</button>
+            <button onclick="listarPlanos()">💳 Listar Planos</button>
+            <button onclick="listarProfessores()">👨‍🏫 Listar Professores</button>
+            <button onclick="listarMatriculas()">📋 Listar Matrículas</button>
+        </div>
+
+        <div class="content">
+            <div id="message" class="message"></div>
+
+            <!-- Form Aluno -->
+            <div id="form-aluno" class="form-section">
+                <h2>📝 Cadastro de Aluno</h2>
+                <form id="alunoForm">
+                    <div class="form-group"><label>Nome:</label><input type="text" id="alunoNome" required></div>
+                    <div class="form-group"><label>CPF:</label><input type="text" id="alunoCpf" required></div>
+                    <div class="form-group"><label>Data Nascimento:</label><input type="date" id="alunoDataNascimento" required></div>
+                    <div class="form-group"><label>Telefone:</label><input type="text" id="alunoTelefone"></div>
+                    <div class="form-group"><label>Email:</label><input type="email" id="alunoEmail"></div>
+                    <div class="form-group"><label>Endereço:</label><input type="text" id="alunoEndereco"></div>
+                    <div class="form-group"><label>Bairro:</label><input type="text" id="alunoBairro"></div>
+                    <div class="form-group"><label>Cidade:</label><input type="text" id="alunoCidade"></div>
+                    <div class="form-group">
+                        <label>Objetivo:</label>
+                        <select id="alunoObjetivo">
+                            <option value="hipertrofia">Hipertrofia</option>
+                            <option value="emagrecimento">Emagrecimento</option>
+                            <option value="condicionamento físico">Condicionamento Físico</option>
+                            <option value="saúde">Saúde</option>
+                            <option value="musculacao">Musculação</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status:</label>
+                        <select id="alunoStatus">
+                            <option value="ativo">Ativo</option>
+                            <option value="inativo">Inativo</option>
+                            <option value="bloqueado">Bloqueado</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">💾 Salvar Aluno</button>
+                </form>
+            </div>
+
+            <!-- Form Plano -->
+            <div id="form-plano" class="form-section">
+                <h2>💰 Cadastro de Plano</h2>
+                <form id="planoForm">
+                    <div class="form-group"><label>Nome do Plano:</label><input type="text" id="planoNome" required></div>
+                    <div class="form-group"><label>Descrição:</label><input type="text" id="planoDescricao"></div>
+                    <div class="form-group"><label>Valor Mensalidade:</label><input type="number" step="0.01" id="planoValor" required></div>
+                    <div class="form-group"><label>Duração (dias):</label><input type="number" id="planoDuracao" required></div>
+                    <div class="form-group">
+                        <label>Acesso Horário:</label>
+                        <select id="planoAcesso">
+                            <option value="comercial">Comercial</option>
+                            <option value="livre">Livre</option>
+                            <option value="noturno">Noturno</option>
+                            <option value="fimSemana">Fim de Semana</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status:</label>
+                        <select id="planoStatus">
+                            <option value="ativo">Ativo</option>
+                            <option value="inativo">Inativo</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">💾 Salvar Plano</button>
+                </form>
+            </div>
+
+            <!-- Form Professor -->
+            <div id="form-professor" class="form-section">
+                <h2>👨‍🏫 Cadastro de Professor</h2>
+                <form id="professorForm">
+                    <div class="form-group"><label>Nome:</label><input type="text" id="professorNome" required></div>
+                    <div class="form-group"><label>CPF:</label><input type="text" id="professorCpf" required></div>
+                    <div class="form-group"><label>Telefone:</label><input type="text" id="professorTelefone"></div>
+                    <div class="form-group"><label>Email:</label><input type="email" id="professorEmail"></div>
+                    <div class="form-group">
+                        <label>Especialidade:</label>
+                        <select id="professorEspecialidade">
+                            <option value="musculação">Musculação</option>
+                            <option value="cardio">Cardio</option>
+                            <option value="funcional">Funcional</option>
+                            <option value="pilates">Pilates</option>
+                            <option value="spinning">Spinning</option>
+                            <option value="taichichuan">Tai Chi Chuan</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>CREF:</label><input type="text" id="professorCref" required></div>
+                    <div class="form-group">
+                        <label>Status:</label>
+                        <select id="professorStatus">
+                            <option value="ativo">Ativo</option>
+                            <option value="inativo">Inativo</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">💾 Salvar Professor</button>
+                </form>
+            </div>
+
+            <!-- Form Matrícula -->
+            <div id="form-matricula" class="form-section">
+                <h2>📝 Nova Matrícula</h2>
+                <form id="matriculaForm">
+                    <div class="form-group"><label>ID do Aluno:</label><input type="number" id="matriculaIdAluno" required></div>
+                    <div class="form-group"><label>ID do Plano:</label><input type="number" id="matriculaIdPlano" required></div>
+                    <div class="form-group"><label>ID do Professor:</label><input type="number" id="matriculaIdProfessor" required></div>
+                    <div class="form-group"><label>Data Início:</label><input type="date" id="matriculaDataInicio" required></div>
+                    <div class="form-group"><label>Data Fim:</label><input type="date" id="matriculaDataFim"></div>
+                    <div class="form-group">
+                        <label>Status:</label>
+                        <select id="matriculaStatus">
+                            <option value="ativa">Ativa</option>
+                            <option value="vencida">Vencida</option>
+                            <option value="cancelada">Cancelada</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">💾 Salvar Matrícula</button>
+                </form>
+            </div>
+
+            <!-- Tabela de Dados -->
+            <div id="tabela-container" class="table-container">
+                <h2 id="tituloTabela">📊 Dados do Sistema</h2>
+                <div id="tabela-dados"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Projeto "Academia Gestão" - criado no Curso de Programador BackEnd - Senai Maracanã - T.59/60 - Abril/2026 - Professor Anthony Freitas</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080';
+
+        function mostrarMessage(texto, tipo) {
+            const msg = document.getElementById('message');
+            msg.textContent = texto;
+            msg.className = `message ${tipo}`;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+
+        function mostrarForm(tipo) {
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(`form-${tipo}`).classList.add('active');
+        }
+
+        // CRUD Aluno
+        document.getElementById('alunoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const aluno = {
+                nome: document.getElementById('alunoNome').value,
+                cpf: document.getElementById('alunoCpf').value,
+                dataNascimento: document.getElementById('alunoDataNascimento').value,
+                telefone: document.getElementById('alunoTelefone').value,
+                email: document.getElementById('alunoEmail').value,
+                endereco: document.getElementById('alunoEndereco').value,
+                bairro: document.getElementById('alunoBairro').value,
+                cidade: document.getElementById('alunoCidade').value,
+                objetivo: document.getElementById('alunoObjetivo').value,
+                status: document.getElementById('alunoStatus').value
+            };
+            try {
+                const response = await fetch(`${API_URL}/alunos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(aluno)
+                });
+                if (response.ok) {
+                    mostrarMessage('Aluno cadastrado com sucesso!', 'success');
+                    e.target.reset();
+                    listarAlunos();
+                }
+            } catch (error) {
+                mostrarMessage('Erro ao cadastrar aluno', 'error');
+            }
+        });
+
+        async function listarAlunos() {
+            try {
+                const response = await fetch(`${API_URL}/alunos`);
+                const alunos = await response.json();
+                document.getElementById('tituloTabela').textContent = '👥 Lista de Alunos';
+                let html = '<table><thead><tr><th>ID</th><th>Nome</th><th>CPF</th><th>Telefone</th><th>Email</th><th>Objetivo</th><th>Status</th><th>Ações</th></tr></thead><tbody>';
+                alunos.forEach(aluno => {
+                    html += `<tr>
+                        <td>${aluno.idAluno}</td>
+                        <td>${aluno.nome}</td>
+                        <td>${aluno.cpf}</td>
+                        <td>${aluno.telefone || '-'}</td>
+                        <td>${aluno.email || '-'}</td>
+                        <td>${aluno.objetivo}</td>
+                        <td>${aluno.status}</td>
+                        <td>
+                            <button class="btn-edit" onclick="editarAluno(${aluno.idAluno})">✏️</button>
+                            <button class="btn-delete" onclick="deletarAluno(${aluno.idAluno})">🗑️</button>
+                        </td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                document.getElementById('tabela-dados').innerHTML = html;
+            } catch (error) {
+                mostrarMessage('Erro ao listar alunos', 'error');
+            }
+        }
+
+        async function deletarAluno(id) {
+            if (confirm('Tem certeza que deseja excluir este aluno?')) {
+                try {
+                    const response = await fetch(`${API_URL}/alunos/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        mostrarMessage('Aluno excluído com sucesso!', 'success');
+                        listarAlunos();
+                    }
+                } catch (error) {
+                    mostrarMessage('Erro ao excluir aluno', 'error');
+                }
+            }
+        }
+
+        async function editarAluno(id) {
+            try {
+                const response = await fetch(`${API_URL}/alunos/${id}`);
+                const aluno = await response.json();
+                document.getElementById('alunoNome').value = aluno.nome;
+                document.getElementById('alunoCpf').value = aluno.cpf;
+                document.getElementById('alunoDataNascimento').value = aluno.dataNascimento;
+                document.getElementById('alunoTelefone').value = aluno.telefone;
+                document.getElementById('alunoEmail').value = aluno.email;
+                document.getElementById('alunoEndereco').value = aluno.endereco;
+                document.getElementById('alunoBairro').value = aluno.bairro;
+                document.getElementById('alunoCidade').value = aluno.cidade;
+                document.getElementById('alunoObjetivo').value = aluno.objetivo;
+                document.getElementById('alunoStatus').value = aluno.status;
+                mostrarForm('aluno');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                mostrarMessage('Erro ao carregar dados do aluno', 'error');
+            }
+        }
+
+        // CRUD Plano
+        document.getElementById('planoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const plano = {
+                nomePlano: document.getElementById('planoNome').value,
+                descricao: document.getElementById('planoDescricao').value,
+                valorMensalidade: parseFloat(document.getElementById('planoValor').value),
+                duracaoDias: parseInt(document.getElementById('planoDuracao').value),
+                acessoHorario: document.getElementById('planoAcesso').value,
+                status: document.getElementById('planoStatus').value
+            };
+            try {
+                const response = await fetch(`${API_URL}/planos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(plano)
+                });
+                if (response.ok) {
+                    mostrarMessage('Plano cadastrado com sucesso!', 'success');
+                    e.target.reset();
+                    listarPlanos();
+                }
+            } catch (error) {
+                mostrarMessage('Erro ao cadastrar plano', 'error');
+            }
+        });
+
+        async function listarPlanos() {
+            try {
+                const response = await fetch(`${API_URL}/planos`);
+                const planos = await response.json();
+                document.getElementById('tituloTabela').textContent = '💳 Lista de Planos';
+                let html = '<table><thead><tr><th>ID</th><th>Plano</th><th>Valor</th><th>Duração</th><th>Acesso</th><th>Status</th><th>Ações</th></tr></thead><tbody>';
+                planos.forEach(plano => {
+                    html += `<tr>
+                        <td>${plano.idPlano}</td>
+                        <td>${plano.nomePlano}</td>
+                        <td>R$ ${plano.valorMensalidade}</td>
+                        <td>${plano.duracaoDias} dias</td>
+                        <td>${plano.acessoHorario}</td>
+                        <td>${plano.status}</td>
+                        <td><button class="btn-delete" onclick="deletarPlano(${plano.idPlano})">🗑️</button></td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                document.getElementById('tabela-dados').innerHTML = html;
+            } catch (error) {
+                mostrarMessage('Erro ao listar planos', 'error');
+            }
+        }
+
+        async function deletarPlano(id) {
+            if (confirm('Tem certeza que deseja excluir este plano?')) {
+                try {
+                    const response = await fetch(`${API_URL}/planos/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        mostrarMessage('Plano excluído com sucesso!', 'success');
+                        listarPlanos();
+                    }
+                } catch (error) {
+                    mostrarMessage('Erro ao excluir plano', 'error');
+                }
+            }
+        }
+
+        // CRUD Professor
+        document.getElementById('professorForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const professor = {
+                nome: document.getElementById('professorNome').value,
+                cpf: document.getElementById('professorCpf').value,
+                telefone: document.getElementById('professorTelefone').value,
+                email: document.getElementById('professorEmail').value,
+                especialidade: document.getElementById('professorEspecialidade').value,
+                cref: document.getElementById('professorCref').value,
+                status: document.getElementById('professorStatus').value
+            };
+            try {
+                const response = await fetch(`${API_URL}/professores`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(professor)
+                });
+                if (response.ok) {
+                    mostrarMessage('Professor cadastrado com sucesso!', 'success');
+                    e.target.reset();
+                    listarProfessores();
+                }
+            } catch (error) {
+                mostrarMessage('Erro ao cadastrar professor', 'error');
+            }
+        });
+
+        async function listarProfessores() {
+            try {
+                const response = await fetch(`${API_URL}/professores`);
+                const professores = await response.json();
+                document.getElementById('tituloTabela').textContent = '👨‍🏫 Lista de Professores';
+                let html = '<table><thead><tr><th>ID</th><th>Nome</th><th>Especialidade</th><th>CREF</th><th>Status</th><th>Ações</th></tr></thead><tbody>';
+                professores.forEach(professor => {
+                    html += `<tr>
+                        <td>${professor.idProfessor}</td>
+                        <td>${professor.nome}</td>
+                        <td>${professor.especialidade}</td>
+                        <td>${professor.cref}</td>
+                        <td>${professor.status}</td>
+                        <td><button class="btn-delete" onclick="deletarProfessor(${professor.idProfessor})">🗑️</button></td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                document.getElementById('tabela-dados').innerHTML = html;
+            } catch (error) {
+                mostrarMessage('Erro ao listar professores', 'error');
+            }
+        }
+
+        async function deletarProfessor(id) {
+            if (confirm('Tem certeza que deseja excluir este professor?')) {
+                try {
+                    const response = await fetch(`${API_URL}/professores/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        mostrarMessage('Professor excluído com sucesso!', 'success');
+                        listarProfessores();
+                    }
+                } catch (error) {
+                    mostrarMessage('Erro ao excluir professor', 'error');
+                }
+            }
+        }
+
+        // CRUD Matrícula
+        document.getElementById('matriculaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const matricula = {
+                aluno: { idAluno: parseInt(document.getElementById('matriculaIdAluno').value) },
+                plano: { idPlano: parseInt(document.getElementById('matriculaIdPlano').value) },
+                professor: { idProfessor: parseInt(document.getElementById('matriculaIdProfessor').value) },
+                dataInicio: document.getElementById('matriculaDataInicio').value,
+                dataFim: document.getElementById('matriculaDataFim').value || null,
+                status: document.getElementById('matriculaStatus').value
+            };
+            try {
+                const response = await fetch(`${API_URL}/matriculas`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(matricula)
+                });
+                if (response.ok) {
+                    mostrarMessage('Matrícula cadastrada com sucesso!', 'success');
+                    e.target.reset();
+                    listarMatriculas();
+                }
+            } catch (error) {
+                mostrarMessage('Erro ao cadastrar matrícula', 'error');
+            }
+        });
+
+        async function listarMatriculas() {
+            try {
+                const response = await fetch(`${API_URL}/matriculas`);
+                const matriculas = await response.json();
+                document.getElementById('tituloTabela').textContent = '📋 Lista de Matrículas';
+                let html = '<table><thead><tr><th>ID</th><th>Aluno</th><th>Plano</th><th>Professor</th><th>Data Início</th><th>Data Fim</th><th>Status</th><th>Ações</th></tr></thead><tbody>';
+                
+                for (const matricula of matriculas) {
+                    const alunoResponse = await fetch(`${API_URL}/alunos/${matricula.aluno.idAluno}`);
+                    const aluno = await alunoResponse.json();
+                    const planoResponse = await fetch(`${API_URL}/planos/${matricula.plano.idPlano}`);
+                    const plano = await planoResponse.json();
+                    const professorResponse = await fetch(`${API_URL}/professores/${matricula.professor.idProfessor}`);
+                    const professor = await professorResponse.json();
+                    
+                    html += `<tr>
+                        <td>${matricula.idMatricula}</td>
+                        <td>${aluno.nome}</td>
+                        <td>${plano.nomePlano}</td>
+                        <td>${professor.nome}</td>
+                        <td>${matricula.dataInicio}</td>
+                        <td>${matricula.dataFim || 'Em andamento'}</td>
+                        <td>${matricula.status}</td>
+                        <td><button class="btn-delete" onclick="deletarMatricula(${matricula.idMatricula})">🗑️</button></td>
+                    </tr>`;
+                }
+                html += '</tbody></table>';
+                document.getElementById('tabela-dados').innerHTML = html;
+            } catch (error) {
+                mostrarMessage('Erro ao listar matrículas', 'error');
+            }
+        }
+
+        async function deletarMatricula(id) {
+            if (confirm('Tem certeza que deseja excluir esta matrícula?')) {
+                try {
+                    const response = await fetch(`${API_URL}/matriculas/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        mostrarMessage('Matrícula excluída com sucesso!', 'success');
+                        listarMatriculas();
+                    }
+                } catch (error) {
+                    mostrarMessage('Erro ao excluir matrícula', 'error');
+                }
+            }
+        }
+
+        // Carregar dados iniciais
+        listarAlunos();
+    </script>
+</body>
+</html>

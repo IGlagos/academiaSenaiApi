@@ -1,0 +1,50 @@
+# 🏋️ Academia Gestão - API RESTful
+
+Projeto desenvolvido para o curso de **Programador BackEnd** do Senai Maracanã.
+
+## 📋 Sobre o Projeto
+
+Sistema completo de gestão de academia com:
+- API RESTful robusta
+- Front-end integrado
+- CRUD completo para todas as entidades
+- Banco de dados MySQL com relacionamentos
+
+## 🚀 Tecnologias Utilizadas
+
+- Java 17
+- Spring Boot 3.2.0
+- MySQL 8.0
+- Maven
+- HTML/CSS/JS
+
+## 🔧 Como Executar
+
+### Pré-requisitos
+- Java 17+
+- MySQL (XAMPP)
+- Maven
+
+### Passos
+
+1. Clone o repositório
+2. Inicie o MySQL no XAMPP
+3. Execute o script SQL para criar o banco
+4. Execute: `mvn spring-boot:run`
+5. Acesse: http://localhost:8080
+
+## 📡 Endpoints
+
+- GET /alunos - Listar alunos
+- GET /alunos/{id} - Buscar aluno por ID
+- GET /alunos/buscar/{nome} - Buscar aluno por nome
+- POST /alunos - Cadastrar aluno
+- PUT /alunos/{id} - Atualizar aluno
+- DELETE /alunos/{id} - Deletar aluno
+
+*(Mesmo padrão para /planos, /professores, /matriculas)*
+
+## 👨‍💻 Autor
+
+Aluno do Curso de Programador BackEnd - Senai Maracanã - T.59/60 - Abril/2026
+Professor: Anthony Freitas

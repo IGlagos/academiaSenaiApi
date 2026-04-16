@@ -1,0 +1,84 @@
+-- CRIA O BANCO
+CREATE DATABASE IF NOT EXISTS academia_crud;
+USE academia_crud;
+
+-- TABELA ALUNO
+CREATE TABLE aluno (
+    id_aluno INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(150) NOT NULL,
+    cpf VARCHAR(14) NOT NULL UNIQUE,
+    data_nascimento DATE NOT NULL,
+    telefone VARCHAR(20),
+    email VARCHAR(120),
+    endereco VARCHAR(150),
+    bairro VARCHAR(100),
+    cidade VARCHAR(100),
+    objetivo VARCHAR(100),
+    status VARCHAR(20) NOT NULL
+);
+
+-- TABELA PLANO
+CREATE TABLE plano (
+    id_plano INT AUTO_INCREMENT PRIMARY KEY,
+    nome_plano VARCHAR(100) NOT NULL,
+    descricao VARCHAR(255),
+    valor_mensalidade DECIMAL(10,2) NOT NULL,
+    duracao_dias INT NOT NULL,
+    acesso_horario VARCHAR(50) NOT NULL,
+    status VARCHAR(20) NOT NULL
+);
+
+-- TABELA PROFESSOR
+CREATE TABLE professor (
+    id_professor INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(150) NOT NULL,
+    cpf VARCHAR(14) NOT NULL UNIQUE,
+    telefone VARCHAR(20),
+    email VARCHAR(120),
+    especialidade VARCHAR(100),
+    cref VARCHAR(30) NOT NULL UNIQUE,
+    status VARCHAR(20) NOT NULL
+);
+
+-- TABELA MATRICULA
+CREATE TABLE matricula (
+    id_matricula INT AUTO_INCREMENT PRIMARY KEY,
+    data_inicio DATE NOT NULL,
+    data_fim DATE,
+    status VARCHAR(20) NOT NULL,
+    id_aluno INT NOT NULL,
+    id_plano INT NOT NULL,
+    id_professor INT NOT NULL,
+    FOREIGN KEY (id_aluno) REFERENCES aluno(id_aluno),
+    FOREIGN KEY (id_plano) REFERENCES plano(id_plano),
+    FOREIGN KEY (id_professor) REFERENCES professor(id_professor)
+);
+
+-- DADOS FICTÍCIOS
+INSERT INTO aluno (nome, cpf, data_nascimento, telefone, email, endereco, bairro, cidade, objetivo, status) VALUES
+('Lucas Almeida', '111.111.111-11', '2000-05-10', '(21) 99999-1111', 'lucas@email.com', 'Rua A, 100', 'Centro', 'Rio de Janeiro', 'hipertrofia', 'ativo'),
+('Mariana Souza', '222.222.222-22', '1998-09-20', '(21) 99999-2222', 'mariana@email.com', 'Rua B, 200', 'Tijuca', 'Rio de Janeiro', 'emagrecimento', 'ativo'),
+('Carlos Pereira', '333.333.333-33', '1995-03-15', '(21) 99999-3333', 'carlos@email.com', 'Rua C, 300', 'Méier', 'Rio de Janeiro', 'condicionamento físico', 'inativo'),
+('Fernanda Lima', '444.444.444-44', '2002-12-01', '(21) 99999-4444', 'fernanda@email.com', 'Rua D, 400', 'Copacabana', 'Rio de Janeiro', 'hipertrofia', 'ativo'),
+('Bruno Costa', '555.555.555-55', '1999-07-08', '(21) 99999-5555', 'bruno@email.com', 'Rua E, 500', 'Madureira', 'Rio de Janeiro', 'emagrecimento', 'ativo');
+
+INSERT INTO plano (nome_plano, descricao, valor_mensalidade, duracao_dias, acesso_horario, status) VALUES
+('Mensal Básico', 'Acesso horário comercial', 89.90, 30, 'comercial', 'ativo'),
+('Mensal Premium', 'Acesso livre total', 129.90, 30, 'livre', 'ativo'),
+('Trimestral', 'Plano com desconto', 239.90, 90, 'livre', 'ativo'),
+('Anual', 'Melhor custo-benefício', 899.90, 365, 'livre', 'ativo');
+
+INSERT INTO professor (nome, cpf, telefone, email, especialidade, cref, status) VALUES
+('Rafael Gomes', '666.666.666-66', '(21) 98888-1111', 'rafael@academia.com', 'musculação', 'CREF12345-RJ', 'ativo'),
+('Thiago Martins', '777.777.777-77', '(21) 98888-2222', 'thiago@academia.com', 'cardio', 'CREF54321-RJ', 'ativo'),
+('Bruno Oliveira', '888.888.888-88', '(21) 98888-3333', 'bruno@academia.com', 'funcional', 'CREF98765-RJ', 'ativo'),
+('Patricia Nunes', '999.999.999-99', '(21) 98888-4444', 'patricia@academia.com', 'pilates', 'CREF67890-RJ', 'ativo');
+
+INSERT INTO matricula (data_inicio, data_fim, status, id_aluno, id_plano, id_professor) VALUES
+('2026-01-10', '2026-02-09', 'ativa', 1, 2, 1),
+('2026-01-15', '2026-04-14', 'ativa', 2, 3, 2),
+('2026-02-01', '2026-03-02', 'vencida', 3, 1, 3),
+('2026-03-05', '2027-03-04', 'ativa', 4, 4, 1),
+('2026-03-20', '2026-04-19', 'ativa', 5, 1, 2),
+('2026-04-01', '2026-04-30', 'ativa', 1, 1, 3),
+('2026-04-05', '2026-05-04', 'ativa', 2, 2, 1);
